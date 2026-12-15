@@ -1,0 +1,47 @@
+name: Reusable Community Gate
+
+on:
+  workflow_call:
+
+jobs:
+  check-collaborator:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Enforce contributor-only issues and pull requests
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          ACTOR: ${{ github.actor }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          case "$ACTOR" in
+            "dependabot[bot]"|"github-actions[bot]")
+              echo "Trusted automation actor: $ACTOR"
+              exit 0
+              ;;
+          esac
+          PERM="$(gh api "repos/${REPO}/collaborators/${ACTOR}/permission" --jq .permission 2>/dev/null || echo "none")"
+          case "$PERM" in
+            admin|maintain|write|triage)
+              echo "Authorized collaborator ($ACTOR: $PERM)"
+              exit 0
+              ;;
+          esac
+          COMMENT=$'Thanks for your interest in DobbyVPN!\n\nIn DobbyVPN repositories, GitHub Issues and Pull Requests are reserved for project maintainers and invited contributors.\n\nIf you want to report a bug, share a feature idea, ask a question, or propose a change, please open a thread in **[DobbyVPN Discussions](https://github.com/DobbyVPN/DobbyVPN/discussions)** first. When a discussion is confirmed and ready for implementation, a maintainer will promote it to a tracked issue.'
+          if [ "$EVENT_NAME" = "issues" ]; then
+            NUM="$ISSUE_NUMBER"
+            gh api "repos/${REPO}/issues/${NUM}/comments" -f body="$COMMENT" >/dev/null
+            gh api -X PATCH "repos/${REPO}/issues/${NUM}" -f state=closed -f state_reason=not_planned >/dev/null
+            gh api -X PUT "repos/${REPO}/issues/${NUM}/lock" -f lock_reason=resolved >/dev/null
+          else
+            NUM="$PR_NUMBER"
+            gh api "repos/${REPO}/issues/${NUM}/comments" -f body="$COMMENT" >/dev/null
+            gh api -X PATCH "repos/${REPO}/pulls/${NUM}" -f state=closed >/dev/null
+            gh api -X PUT "repos/${REPO}/issues/${NUM}/lock" -f lock_reason=resolved >/dev/null
+          fi
