@@ -1,0 +1,24 @@
+name: Reusable stale pull request cleanup
+
+on:
+  workflow_call:
+
+permissions:
+  pull-requests: write
+
+jobs:
+  stale-prs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Close pull requests after 7 days of inactivity
+        uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
+        with:
+          # Disable all Issue changes, including closing previously stale Issues.
+          days-before-issue-stale: -1
+          days-before-issue-close: -1
+          remove-issue-stale-when-updated: false
+          days-before-pr-stale: 7
+          days-before-pr-close: 0
+          close-pr-message: >-
+            Closing this pull request due to inactivity.
+            Reopen it when work is ready to continue.
