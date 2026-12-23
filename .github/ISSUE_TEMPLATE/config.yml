@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: DobbyVPN Discussions (Bug Reports, Questions & Feature Ideas)
-    url: https://github.com/DobbyVPN/DobbyVPN/discussions
+    url: https://github.com/DobbyVPN/Forum/discussions
     about: Issues and Pull Requests are reserved for project maintainers. Please start or join a thread in GitHub Discussions instead.
