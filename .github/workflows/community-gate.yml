@@ -33,7 +33,7 @@ jobs:
               exit 0
               ;;
           esac
-          COMMENT=$'Thanks for your interest in DobbyVPN!\n\nIn DobbyVPN repositories, GitHub Issues and Pull Requests are reserved for project maintainers and invited contributors.\n\nIf you want to report a bug, share a feature idea, ask a question, or propose a change, please open a thread in **[DobbyVPN Discussions](https://github.com/DobbyVPN/DobbyVPN/discussions)** first. When a discussion is confirmed and ready for implementation, a maintainer will promote it to a tracked issue.'
+          COMMENT=$'Thanks for your interest in DobbyVPN!\n\nIn DobbyVPN repositories, GitHub Issues and Pull Requests are reserved for project maintainers and invited contributors.\n\nIf you want to report a bug, share a feature idea, ask a question, or propose a change, please open a thread in **[DobbyVPN Discussions](https://github.com/DobbyVPN/Forum/discussions)** first. When a discussion is confirmed and ready for implementation, a maintainer will promote it to a tracked issue.'
           if [ "$EVENT_NAME" = "issues" ]; then
             NUM="$ISSUE_NUMBER"
             gh api "repos/${REPO}/issues/${NUM}/comments" -f body="$COMMENT" >/dev/null
