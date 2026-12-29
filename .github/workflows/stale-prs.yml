@@ -2,6 +2,12 @@ name: Reusable stale pull request cleanup
 
 on:
   workflow_call:
+    inputs:
+      runs-on:
+        description: Optional JSON array of runner labels (defaults to GitHub-hosted Ubuntu)
+        required: false
+        type: string
+        default: '["ubuntu-latest"]'
 
 permissions:
   issues: read
@@ -9,7 +15,7 @@ permissions:
 
 jobs:
   stale-prs:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(inputs.runs-on) }}
     steps:
       - name: Close pull requests after 7 days of inactivity
         uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11.0.0
